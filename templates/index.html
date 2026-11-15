@@ -183,7 +183,7 @@ function telaInicio(){
   const img = h('img', null, null, {src: LOGO, alt: 'Luz do Limão em Cristo'});
   s.append(img, h('h1', null, 'Peça Natalina'), h('p', null, 'Santo Antônio do Limão'), h('p', null, 'Luz do Limão 2026'));
   const c = h('div', 'cards');
-  c.append(btn('card cheio', 'Ver Cenas', () => ir('#/ver')), btn('card vazado', 'Treinar Cenas', () => ir('#/treinar')), btn('card vazado', 'Ensaios', () => ir('#/ensaios')), btn('card vazado', 'Responsáveis', () => ir('#/responsaveis')), btn('card vazado', 'Letra do Coral', () => ir('#/letra')));
+  c.append(btn('card cheio', 'Ver Cenas', () => ir('#/ver')), btn('card vazado', 'Treinar Cenas', () => ir('#/treinar')), btn('card vazado', 'Ensaios', () => ir('#/ensaios')), btn('card vazado', 'Responsáveis', () => ir('#/responsaveis')), btn('card vazado', 'Letra do Coral', () => ir('#/letra')), btn('card cheio', '🎄 Jogar', () => { window.location.href = '/jogar'; }));
   s.append(c);
   return s;
 }
