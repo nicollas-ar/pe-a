@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Canhão de Natal</title>
+<style>
+:root{color-scheme:dark;--red:#a82430;--green:#123f36;--gold:#f5cb68;--cream:#fff3d9}*{box-sizing:border-box}body{margin:0;background:var(--green);color:var(--cream);font-family:system-ui,sans-serif;overflow:hidden}header{height:66px;display:flex;align-items:center;justify-content:space-between;padding:8px 15px;gap:8px;background:#0c302b}a,button{color:var(--cream);background:#8d2631;border:1px solid var(--gold);border-radius:12px;padding:10px;text-decoration:none;font-weight:700;cursor:pointer}header strong{color:var(--gold);font-size:clamp(14px,4vw,20px)}#hud{font-size:13px;white-space:nowrap}canvas{display:block;width:100vw;height:calc(100dvh - 66px);touch-action:none}#question,#end{position:fixed;inset:66px 0 0;background:#071e1bdc;display:none;align-items:center;justify-content:center;padding:18px;z-index:3}.panel{width:min(100%,480px);background:#16473c;border:2px solid var(--gold);border-radius:22px;padding:24px;text-align:center;box-shadow:0 15px 40px #0008}.panel h2{font-size:23px;color:var(--gold)}.answers{display:grid;gap:10px;margin-top:16px}.answers button{background:#8d2631;padding:14px}.answers button:active{transform:scale(.98)}#feedback{min-height:24px;color:var(--gold)}.hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-size:13px;pointer-events:none;color:#fff9;text-shadow:0 2px 4px #000}#shoot{position:fixed;bottom:22px;right:20px;width:76px;height:76px;border-radius:50%;background:var(--red);border:3px solid var(--gold);z-index:2;font-size:16px;touch-action:manipulation}@media(min-width:800px){#shoot{right:35px}}
+</style></head><body><header><a href="/">← Voltar</a><strong>🎄 Canhão de Natal</strong><div id="hud">⭐ <span id="score">0</span> · ❤️ <span id="lives">3</span></div></header>
+<canvas id="game"></canvas><button id="shoot" aria-label="Atirar">ATIRAR</button><div class="hint">Arraste para mirar • Toque em ATIRAR</div>
+<div id="question"><div class="panel"><h2 id="qtitle"></h2><div class="answers" id="answers"></div><p id="feedback"></p></div></div>
+<div id="end"><div class="panel"><h2>Fim de jogo!</h2><p id="final"></p><button id="restart">Jogar novamente</button></div></div>
+<script>
+const QUESTIONS=[
+['Em que cidade nasceu Jesus?',['Belém','Nazaré','Jerusalém'],0],
+['Quem anunciou a Maria o nascimento de Jesus?',['São Pedro','Anjo Gabriel','São Paulo'],1],
+['Qual é o nome da mãe de Jesus?',['Isabel','Ana','Maria'],2],
+['Quem foi o esposo de Maria?',['José','Zacarias','João'],0],
+['Qual estrela guiou os magos?',['Estrela de Belém','Estrela Polar','Sol'],0],
+['Que presentes os magos ofereceram?',['Pão, água e vinho','Ouro, incenso e mirra','Prata, flores e trigo'],1],
+['O que celebramos no Natal?',['O nascimento de Jesus','A Ascensão','Pentecostes'],0],
+['Qual tempo litúrgico prepara o Natal?',['Quaresma','Advento','Tempo Pascal'],1],
+['Quantos domingos tem o Advento?',['Dois','Três','Quatro'],2],
+['Quem era a prima de Maria?',['Isabel','Marta','Madalena'],0],
+['Quem era o pai de João Batista?',['José','Zacarias','Davi'],1],
+['Onde o Menino Jesus foi colocado após nascer?',['Numa manjedoura','Num trono','Num barco'],0],
+['Quem recebeu o anúncio dos anjos nos campos?',['Pastores','Soldados','Mercadores'],0],
+['Qual rei procurava o Menino Jesus?',['Salomão','Herodes','Davi'],1],
+['O que significa Emanuel?',['Deus conosco','Rei dos mares','Filho da luz'],0]
+];
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W,H,dpr,rocks=[],shots=[],particles=[],score=0,lives=3,angle=-Math.PI/2,last=0,spawn=0,paused=false,over=false,questionIndex=0,askedAt=0;
+const $=id=>document.getElementById(id);function resize(){dpr=Math.min(devicePixelRatio||1,2);W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function rock(x,y,r,vx,vy){rocks.push({x,y,r,vx,vy,rot:Math.random()*6,spin:(Math.random()-.5)*2})}
+function addRock(){let r=25+Math.random()*23;rock(r+Math.random()*Math.max(1,W-2*r),-r,r,(Math.random()-.5)*35,40+Math.random()*30+score*.5)}
+function fire(){if(paused||over)return;let bx=W/2,by=H-45;shots.push({x:bx+Math.cos(angle)*38,y:by+Math.sin(angle)*38,vx:Math.cos(angle)*480,vy:Math.sin(angle)*480})}
+$('shoot').addEventListener('click',fire);addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();fire()}if(e.key==='ArrowLeft')angle=Math.max(-Math.PI+.1,angle-.12);if(e.key==='ArrowRight')angle=Math.min(-.1,angle+.12)});
+function aim(e){let r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;angle=Math.max(-Math.PI+.1,Math.min(-.1,Math.atan2(y-(H-45),x-W/2)))}canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);aim(e)});canvas.addEventListener('pointermove',e=>{if(e.buttons)aim(e)});
+function burst(x,y){for(let i=0;i<12;i++)particles.push({x,y,vx:(Math.random()-.5)*180,vy:(Math.random()-.5)*180,t:.45})}
+function split(i){let a=rocks[i];rocks.splice(i,1);burst(a.x,a.y);score+=a.r>24?10:5;$('score').textContent=score;if(a.r>24){for(let j of [-1,1])rock(a.x+j*8,a.y,a.r*.55,a.vx+j*65,a.vy+15)}if(score>=askedAt+50){askedAt=score;showQuestion()}}
+function showQuestion(){paused=true;let q=QUESTIONS[questionIndex++%QUESTIONS.length];$('qtitle').textContent=q[0];$('feedback').textContent='';$('answers').replaceChildren();q[1].forEach((a,i)=>{let b=document.createElement('button');b.textContent=a;b.onclick=()=>{if(i===q[2]){score+=15;$('score').textContent=score;$('feedback').textContent='Correto! +15 pontos'}else{$('feedback').textContent='Resposta correta: '+q[1][q[2]]}Array.from($('answers').children).forEach(x=>x.disabled=true);setTimeout(()=>{$('question').style.display='none';paused=false;last=performance.now()},1100)};$('answers').append(b)});$('question').style.display='flex'}
+function finish(){over=true;$('final').textContent='Você fez '+score+' pontos!';$('end').style.display='flex'}
+function reset(){rocks=[];shots=[];particles=[];score=0;lives=3;angle=-Math.PI/2;spawn=0;paused=false;over=false;askedAt=0;questionIndex=0;$('score').textContent=0;$('lives').textContent=3;$('end').style.display='none';last=performance.now()}
+$('restart').onclick=reset;
+function draw(t){let dt=Math.min((t-last)/1000||0,.04);last=t;ctx.clearRect(0,0,W,H);ctx.fillStyle='#103b34';ctx.fillRect(0,0,W,H);for(let i=0;i<38;i++){let x=(i*113+29)%Math.max(1,W),y=(i*173+43)%Math.max(1,H);ctx.fillStyle='#f5cb6855';ctx.beginPath();ctx.arc(x,y,1.5,0,7);ctx.fill()}
+if(!paused&&!over){spawn+=dt;if(spawn>Math.max(.65,1.6-score/450)){spawn=0;addRock()}shots.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt});shots=shots.filter(s=>s.x>-20&&s.x<W+20&&s.y>-20&&s.y<H+20);rocks.forEach(r=>{r.x+=r.vx*dt;r.y+=r.vy*dt;r.rot+=r.spin*dt});for(let i=rocks.length-1;i>=0;i--){let r=rocks[i];if(r.y-r.r>H){rocks.splice(i,1);lives--;$('lives').textContent=lives;if(lives<=0)finish();continue}for(let j=shots.length-1;j>=0;j--){let s=shots[j];if(Math.hypot(s.x-r.x,s.y-r.y)<r.r+5){shots.splice(j,1);split(i);break}}}particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt});particles=particles.filter(p=>p.t>0)}
+rocks.forEach(r=>{ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);ctx.fillStyle='#b99a78';ctx.strokeStyle='#f5cb68';ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<9;k++){let a=k*Math.PI*2/9,rr=r.r*(k%2?.84:1);let x=Math.cos(a)*rr,y=Math.sin(a)*rr;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()});
+ctx.fillStyle='#ffdc76';shots.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,5,0,7);ctx.fill()});particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.t/.45);ctx.fillRect(p.x,p.y,4,4)});ctx.globalAlpha=1;
+ctx.save();ctx.translate(W/2,H-45);ctx.fillStyle='#d8aa55';ctx.beginPath();ctx.arc(0,0,29,0,7);ctx.fill();ctx.rotate(angle+Math.PI/2);ctx.fillStyle='#a82430';ctx.fillRect(-12,-43,24,43);ctx.fillStyle='#f5cb68';ctx.fillRect(-14,-47,28,9);ctx.restore();requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+</script></body></html>
