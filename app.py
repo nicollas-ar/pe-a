@@ -2287,6 +2287,11 @@ def index():
     return render_template("index.html", roteiro=ROTEIRO, ensaios=ENSAIOS, responsaveis=RESPONSAVEIS, letra=LETRA)
 
 
+@app.route("/jogar")
+def jogar():
+    return render_template("jogo.html")
+
+
 @app.route("/api/roteiro")
 def api_roteiro():
     return jsonify(ROTEIRO)
