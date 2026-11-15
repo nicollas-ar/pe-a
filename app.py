@@ -1,5 +1,5 @@
 import os
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, send_from_directory
 
 app = Flask(__name__)
 app.json.ensure_ascii = False
@@ -2289,7 +2289,7 @@ def index():
 
 @app.route("/jogar")
 def jogar():
-    return render_template("jogo.html")
+    return send_from_directory("templates", "jogo.html")
 
 
 @app.route("/api/roteiro")
