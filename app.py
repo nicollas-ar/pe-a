@@ -1,4 +1,7 @@
 import os
+import sqlite3
+from pathlib import Path
+from flask import request
 from flask import Flask, jsonify, render_template, send_from_directory
 
 app = Flask(__name__)
@@ -2290,6 +2293,50 @@ def index():
 @app.route("/jogar")
 def jogar():
     return send_from_directory("templates", "jogo.html")
+
+
+# Banco SQLite do ranking. Em produção, configure SQLITE_PATH em um disco persistente.
+DB_PATH = os.environ.get("SQLITE_PATH", os.path.join(os.path.dirname(__file__), "ranking.sqlite3"))
+
+
+def ranking_connection():
+    Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(DB_PATH, timeout=10)
+    connection.row_factory = sqlite3.Row
+    connection.execute("""CREATE TABLE IF NOT EXISTS ranking (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nome TEXT NOT NULL,
+        pontos INTEGER NOT NULL,
+        criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )""")
+    return connection
+
+
+@app.route("/api/ranking", methods=["GET"])
+def obter_ranking():
+    with ranking_connection() as conn:
+        rows = conn.execute(
+            "SELECT nome, pontos FROM ranking ORDER BY pontos DESC, id ASC LIMIT 10"
+        ).fetchall()
+    return jsonify([dict(row) for row in rows])
+
+
+@app.route("/api/ranking", methods=["POST"])
+def salvar_ranking():
+    data = request.get_json(silent=True) or {}
+    nome = data.get("nome", "")
+    pontos = data.get("pontos")
+    if not isinstance(nome, str):
+        return jsonify({"erro": "Nome inválido"}), 400
+    nome = " ".join(nome.strip().split())
+    if not 1 <= len(nome) <= 30:
+        return jsonify({"erro": "Informe um nome de 1 a 30 caracteres"}), 400
+    if type(pontos) is not int or not 0 <= pontos <= 1000000:
+        return jsonify({"erro": "Pontuação inválida"}), 400
+    with ranking_connection() as conn:
+        conn.execute("INSERT INTO ranking (nome, pontos) VALUES (?, ?)", (nome, pontos))
+        conn.commit()
+    return jsonify({"salvo": True}), 201
 
 
 @app.route("/api/roteiro")
