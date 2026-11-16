@@ -22,7 +22,32 @@ const QUESTIONS=[
 ['Onde o Menino Jesus foi colocado após nascer?',['Numa manjedoura','Num trono','Num barco'],0],
 ['Quem recebeu o anúncio dos anjos nos campos?',['Pastores','Soldados','Mercadores'],0],
 ['Qual rei procurava o Menino Jesus?',['Salomão','Herodes','Davi'],1],
-['O que significa Emanuel?',['Deus conosco','Rei dos mares','Filho da luz'],0]
+['O que significa Emanuel?',['Deus conosco','Rei dos mares','Filho da luz'],0],
+["Qual evangelista narra a visita dos magos ao Menino Jesus?",["Lucas","Mateus","Marcos"],1],
+["Qual evangelista relata o recenseamento ordenado por César Augusto?",["Lucas","João","Mateus"],0],
+["Segundo Lucas 2, quem governava a Síria durante o recenseamento?",["Pôncio Pilatos","Quirino","Herodes Antipas"],1],
+["Em Mateus 2, qual profeta é citado sobre o nascimento em Belém?",["Miqueias","Isaías","Jeremias"],0],
+["Em Mateus 1, qual profecia é citada sobre a virgem que conceberá?",["Isaías 7,14","Daniel 7,13","Malaquias 3,1"],0],
+["Qual é o início do cântico de Simeão em Lucas 2?",["Magnificat","Nunc dimittis","Benedictus"],1],
+["Qual é o nome do cântico de Maria em Lucas 1?",["Magnificat","Gloria in excelsis","Te Deum"],0],
+["Qual é o nome tradicional do cântico de Zacarias?",["Benedictus","Nunc dimittis","Sanctus"],0],
+["Qual profetisa reconheceu Jesus no Templo, segundo Lucas 2?",["Débora","Ana, filha de Fanuel","Hulda"],1],
+["De qual tribo era a profetisa Ana, segundo Lucas 2?",["Aser","Levi","Judá"],0],
+["Quantos dias após o nascimento Jesus foi circuncidado, segundo Lucas 2?",["Oito","Sete","Quarenta"],0],
+["Que sacrifício Lucas 2 menciona na apresentação de Jesus no Templo?",["Um cordeiro e um touro","Um par de rolas ou dois pombinhos","Sete cordeiros"],1],
+["Segundo Mateus, para qual país José levou Maria e Jesus?",["Síria","Egito","Grécia"],1],
+["Qual profeta é citado em Mateus 2 com a frase 'Do Egito chamei meu filho'?",["Oseias","Amós","Sofonias"],0],
+["Qual filho de Herodes reinava na Judeia quando José temeu voltar?",["Arquelau","Antipas","Filipe"],0],
+["Em Mateus 2, qual profeta é citado a respeito do pranto de Raquel?",["Jeremias","Ezequiel","Ageu"],0],
+["Em Lucas 1, em que mês da gravidez de Isabel ocorreu a Anunciação?",["Terceiro","Sexto","Nono"],1],
+["Qual era a classe sacerdotal de Zacarias, segundo Lucas 1?",["Abias","Sadoc","Eleazar"],0],
+["Em Lucas 1, de qual linhagem era Isabel?",["Filhas de Aarão","Casa de Davi","Tribo de Benjamim"],0],
+["Em qual livro aparece a profecia 'um menino nos nasceu, um filho se nos deu'?",["Isaías","Zacarias","Eclesiastes"],0],
+["Qual é a referência da profecia sobre Belém Efrata?",["Miqueias 5,1 (numeração católica)","Salmo 23,1","Isaías 53,5"],0],
+["Segundo Lucas 2, quanto tempo Simeão esperava pela consolação de Israel?",["Exatamente 40 anos","Exatamente 70 anos","O texto não informa"],2],
+["Em Mateus, quantos magos são explicitamente mencionados?",["Três","Doze","O número não é informado"],2],
+["Qual evangelho contém o prólogo 'No princípio era o Verbo'?",["João","Lucas","Marcos"],0],
+["Qual antífona maior do Advento invoca Cristo como 'Chave de Davi'?",["Ó Clavis David","Ó Sapientia","Ó Radix Jesse"],0]
 ];
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1,rocks=[],shots=[],sparks=[],stars=[],snow=[],score=0,lives=3,wave=1,charge=0,combo=0,comboTime=0,angle=-Math.PI/2,last=0,spawn=0,elapsed=0,playing=false,paused=false,over=false,shotClock=0,hold=false,asked=0,questionIndex=0,toastTime=0,shake=0,flash=0,record=0,rapid=0,triple=0,shield=0;
 try{record=Number(localStorage.getItem('natalRecorde')||0)}catch(e){}
