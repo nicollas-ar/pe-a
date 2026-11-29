@@ -184,6 +184,7 @@ function telaInicio(){
   s.append(img, h('h1', null, 'Peça Natalina'), h('p', null, 'Santo Antônio do Limão'), h('p', null, 'Luz do Limão 2026'));
   const c = h('div', 'cards');
   c.append(btn('card cheio', 'Ver Cenas', () => ir('#/ver')), btn('card vazado', 'Treinar Cenas', () => ir('#/treinar')), btn('card vazado', 'Ensaios', () => ir('#/ensaios')), btn('card vazado', 'Responsáveis', () => ir('#/responsaveis')), btn('card vazado', 'Letra do Coral', () => ir('#/letra')), btn('card cheio', '🎄 Jogar', () => { window.location.href = '/jogar'; }));
+  c.append(btn('card cheio', '❄ Papai Noel vs. Krampus 3D', () => { window.location.href = '/static/natal3d.html'; }));
   s.append(c);
   return s;
 }
