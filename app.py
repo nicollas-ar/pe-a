@@ -2339,6 +2339,66 @@ def salvar_ranking():
     return jsonify({"salvo": True}), 201
 
 
+# Ranking independente do Natal 3D. O ranking do jogo anterior é preservado.
+def natal3d_connection():
+    Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH, timeout=10)
+    conn.row_factory = sqlite3.Row
+    conn.execute("""CREATE TABLE IF NOT EXISTS natal3d_ranking (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        partida TEXT NOT NULL UNIQUE,
+        apelido TEXT NOT NULL,
+        pontos INTEGER NOT NULL,
+        onda INTEGER NOT NULL,
+        criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS natal3d_pontos_idx ON natal3d_ranking(pontos DESC, onda DESC, id)")
+    return conn
+
+
+@app.route("/api/natal3d/ranking", methods=["GET", "POST"])
+def natal3d_ranking():
+    if request.method == "GET":
+        conn = natal3d_connection()
+        try:
+            rows = conn.execute(
+                "SELECT apelido, pontos, onda FROM natal3d_ranking ORDER BY pontos DESC, onda DESC, id ASC LIMIT 10"
+            ).fetchall()
+            return jsonify([dict(row) for row in rows])
+        finally:
+            conn.close()
+    if request.content_length is not None and request.content_length > 2048:
+        return jsonify({"erro": "Dados muito grandes"}), 413
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"erro": "Dados inválidos"}), 400
+    apelido = data.get("apelido")
+    pontos = data.get("pontos")
+    onda = data.get("onda")
+    partida = data.get("partida")
+    if not isinstance(apelido, str) or not 1 <= len(apelido.strip()) <= 24:
+        return jsonify({"erro": "Informe um apelido de 1 a 24 caracteres"}), 400
+    apelido = " ".join(apelido.split())
+    if not apelido:
+        return jsonify({"erro": "Apelido inválido"}), 400
+    if type(pontos) is not int or not 0 <= pontos <= 1000000000:
+        return jsonify({"erro": "Pontuação inválida"}), 400
+    if type(onda) is not int or not 1 <= onda <= 100000:
+        return jsonify({"erro": "Onda inválida"}), 400
+    if not isinstance(partida, str) or not 16 <= len(partida) <= 80 or not all(c.isascii() and (c.isalnum() or c in "-_") for c in partida):
+        return jsonify({"erro": "Identificador inválido"}), 400
+    conn = natal3d_connection()
+    try:
+        conn.execute(
+            "INSERT OR IGNORE INTO natal3d_ranking (partida, apelido, pontos, onda) VALUES (?, ?, ?, ?)",
+            (partida, apelido, pontos, onda),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({"salvo": True}), 201
+
+
 @app.route("/api/roteiro")
 def api_roteiro():
     return jsonify(ROTEIRO)
