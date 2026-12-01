@@ -2295,6 +2295,24 @@ def jogar():
     return send_from_directory("templates", "jogo.html")
 
 
+KRAMPUS_ENGINE = "three-0.160.0.min.js"
+
+
+@app.get(f"/static/krampus/vendor/{KRAMPUS_ENGINE}")
+def krampus_engine():
+    encoding = request.accept_encodings.best_match(("br", "identity"), default="identity")
+    filename = KRAMPUS_ENGINE + ".br" if encoding == "br" else KRAMPUS_ENGINE
+    response = send_from_directory(
+        Path(app.static_folder) / "krampus" / "vendor", filename,
+        mimetype="text/javascript", max_age=31536000,
+    )
+    if encoding == "br":
+        response.headers["Content-Encoding"] = "br"
+    response.vary.add("Accept-Encoding")
+    response.cache_control.immutable = True
+    return response
+
+
 # Banco SQLite do ranking. Em produção, configure SQLITE_PATH em um disco persistente.
 DB_PATH = os.environ.get("SQLITE_PATH", os.path.join(os.path.dirname(__file__), "ranking.sqlite3"))
 
